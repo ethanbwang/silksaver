@@ -112,21 +112,41 @@ export default function App() {
         <div className="min-h-screen flex justify-center items-start bg-[#0d1b2a] p-4">
             <div className="w-full max-w-2xl bg-[#1b263b] rounded-lg shadow-lg p-5 mt-12 space-y-5">
                 <h1 className="text-2xl font-bold text-white text-center">
-                    Silksong Save Editor
+                    Hollow Knight Save File Editor
                 </h1>
                 <h4 className="text-1xl font-bold text-white text-center">
-                    works for regular hollow knight as well
+                    Supports both games!
                 </h4>
 
                 <div className="text-center text-sm">
                     <p className="font-bold text-white">
-                        Save files are located at&nbsp;
+                        Default save file locations
+                        <br></br>
+                        <b>Windows</b>&nbsp;
                         <span
                             className="text-green-500 hover:underline cursor-pointer"
                             onClick={handleCopyPath}
                         >
                             %userprofile%\appdata\LocalLow\Team Cherry\Hollow
-                            Knight Silksong
+                            Knight Silksong\
+                        </span>
+                        <br></br>
+                        <b>MacOS</b>&nbsp;
+                        <span
+                            className="text-green-500 hover:underline cursor-pointer"
+                            onClick={handleCopyPath}
+                        >
+                            ~/Library/Application
+                            Support/unity.Team-Cherry.Silksong/
+                        </span>
+                        <br></br>
+                        <b>Linux</b>&nbsp;
+                        <span
+                            className="text-green-500 hover:underline cursor-pointer"
+                            onClick={handleCopyPath}
+                        >
+                            ~/.config/unity3d/Team Cherry/Hollow Knight
+                            Silksong/
                         </span>
                     </p>
 

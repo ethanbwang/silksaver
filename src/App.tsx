@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import {
     decodeSave,
@@ -6,7 +6,10 @@ import {
     downloadFile,
     hashString,
     detectGameType,
+    detectGameTypeFromData,
 } from "./services/silksongSave";
+import type { SilksongSave } from "./types/silksong";
+import CrestAdder from "./modules/CrestAdder";
 
 interface HistoryItem {
     name: string;
@@ -23,6 +26,7 @@ export default function App() {
     const [decrypted, setDecrypted] = useState(false);
     const [history, setHistory] = useState<HistoryItem[]>([]);
     const [showToast, setShowToast] = useState(false);
+    const [showCrestAdder, setShowCrestAdder] = useState(false);
 
     // Load history on mount
     useEffect(() => {
@@ -108,8 +112,42 @@ export default function App() {
               .join("\n")
         : jsonText;
 
+    // Save file as JSON, passed to modules
+    const parsed = useMemo<Record<string, unknown> | null>(() => {
+        if (!decrypted) return null;
+        try {
+            const data = JSON.parse(jsonText);
+            return data !== null &&
+                typeof data === "object" &&
+                !Array.isArray(data)
+                ? (data as Record<string, unknown>)
+                : null;
+        } catch {
+            return null;
+        }
+    }, [decrypted, jsonText]);
+
+    // Silksong save file view
+    // Null if save file is for Hollow Knight
+    const silksongSave = useMemo(
+        () =>
+            parsed && detectGameTypeFromData(parsed) === "Silksong"
+                ? (parsed as unknown as SilksongSave)
+                : null,
+        [parsed],
+    );
+
+    // Check and apply save file copies from modules
+    const applySave = (next: object) => {
+        try {
+            setJsonText(JSON.stringify(next, null, 2));
+        } catch (e) {
+            console.error("Rejected save file edit: JSON not serializable", e);
+        }
+    };
+
     return (
-        <div className="min-h-screen flex justify-center items-start bg-[#0d1b2a] p-4">
+        <div className="min-h-screen flex flex-col lg:flex-row justify-center items-center lg:items-start gap-4 bg-[#0d1b2a] p-4">
             <div className="w-full max-w-2xl bg-[#1b263b] rounded-lg shadow-lg p-5 mt-12 space-y-5">
                 <h1 className="text-2xl font-bold text-white text-center">
                     Hollow Knight Save File Editor
@@ -191,6 +229,33 @@ export default function App() {
                     Decrypt
                 </button>
 
+                {/* Feature Menu */}
+                {decrypted && (
+                    <div className="space-y-2">
+                        <h2 className="font-semibold text-white">Features</h2>
+                        <div className="flex flex-wrap gap-2">
+                            {silksongSave ? (
+                                <button
+                                    onClick={() =>
+                                        setShowCrestAdder((open) => !open)
+                                    }
+                                    className={`font-semibold py-2 px-4 rounded text-white transition-colors ${
+                                        showCrestAdder
+                                            ? "bg-blue-500 hover:bg-blue-400"
+                                            : "bg-[#24344d] hover:bg-[#2f4466] border border-blue-400"
+                                    }`}
+                                >
+                                    Add Crests
+                                </button>
+                            ) : (
+                                <p className="text-sm text-gray-400">
+                                    No features available for this save.
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 {/* Search */}
                 {decrypted && (
                     <input
@@ -259,6 +324,12 @@ export default function App() {
                     </div>
                 )}
             </div>
+
+            {silksongSave && showCrestAdder && (
+                <aside className="w-full max-w-2xl lg:max-w-sm lg:mt-12">
+                    <CrestAdder save={silksongSave} onChange={applySave} />
+                </aside>
+            )}
         </div>
     );
 }
